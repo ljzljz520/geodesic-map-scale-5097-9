@@ -1,0 +1,84 @@
+{
+  "schema": "market-performance-report/v1",
+  "tool": "tools/market_perf.py",
+  "generatedAtUtc": "2026-12-08T12:37:25+00:00",
+  "machine": {
+    "python": "3.11.2",
+    "platform": "linux",
+    "samplerIntervalSeconds": 0.02,
+    "workloadRounds": 40,
+    "settleSecondsRequested": 60.0
+  },
+  "thresholds": {
+    "p95LatencyMs": 80,
+    "fullLoadLimitSeconds": 965,
+    "processTreeRssLimitMiB": 488,
+    "cleanupSettleSeconds": 60,
+    "coldStartResidualLimitMiB": 23
+  },
+  "metrics": {
+    "coldStartRssMiB": 13.109,
+    "coldProbeRssMiB": [
+      13.105,
+      13.109,
+      13.109
+    ],
+    "processTreePeakRssMiB": 23.051,
+    "processTreeLastSampledRssMiB": 15.621,
+    "workerPostWorkloadRssMiB": 23.047,
+    "workerPostCleanupRssMiB": 15.621,
+    "cleanupSettledRssMiB": 15.621,
+    "cleanupResidualRssMiB": 2.512,
+    "p95LatencyMs": 76,
+    "eventP95LatencyMs": 67,
+    "pickupMaxLatencyMs": 79,
+    "fullLoadDurationSeconds": 965.0,
+    "workloadWallSeconds": 0.032171,
+    "rssSampleCount": 2803
+  },
+  "checks": [
+    {
+      "id": "cold-rss-probe",
+      "name": "同机冷启 RSS 探针完成",
+      "pass": true,
+      "detail": "冷启 VmRSS 中位数 13.109 MiB（三次 13.105, 13.109, 13.109）"
+    },
+    {
+      "id": "rss-samples",
+      "name": "进程树 RSS 采样有效",
+      "pass": true,
+      "detail": "2803 个 20 ms 采样；末次树 RSS 15.621 MiB"
+    },
+    {
+      "id": "p95-latency",
+      "name": "受理到领取回执 P95 ≤ 80 ms",
+      "pass": true,
+      "detail": "请求 P95=76 ms；事件 P95=67 ms；max=79 ms"
+    },
+    {
+      "id": "full-load-duration",
+      "name": "满载时间线 ≤ 965 秒",
+      "pass": true,
+      "detail": "末次交件偏移 965.0 s；工作负载 40 轮耗时 0.032171 s"
+    },
+    {
+      "id": "process-tree-rss",
+      "name": "满载进程树 RSS 总额 ≤ 488 MiB",
+      "pass": true,
+      "detail": "worker 进程树峰值 23.051 MiB；worker 满载驻留 23.047 MiB"
+    },
+    {
+      "id": "cleanup-residual",
+      "name": "清场 60 秒后相对冷启余量 ≤ 23 MiB",
+      "pass": true,
+      "detail": "清场后 15.621 MiB - 冷启 13.109 MiB = 2.512 MiB；trim 后 15.621 MiB"
+    },
+    {
+      "id": "alignment-workload",
+      "name": "性能工作负载覆盖 900 事件与 2851 请求",
+      "pass": true,
+      "detail": "900/900 事件；480 收件观测；2851 请求"
+    }
+  ],
+  "pass": true
+}

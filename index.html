@@ -73,6 +73,7 @@
       <button class="tab" data-tab="sheet" type="button">② 图幅拼版编辑器</button>
       <button class="tab" data-tab="ticks" type="button">③ 刻线分配</button>
       <button class="tab" data-tab="verify" type="button">④ 实走轨迹核验</button>
+      <button class="tab" data-tab="market" type="button">⑤ 市集过磅</button>
     </nav>
     <div class="topbar-actions">
       <button id="btn-back-entry" class="btn btn-sm btn-ghost" type="button">返回入口</button>
@@ -112,6 +113,9 @@
           <div class="tool-group">
             <button id="tool-tracks" class="btn btn-sm" type="button">显露实走轨迹</button>
           </div>
+          <div class="tool-group">
+            <button id="tool-market" class="btn btn-sm" type="button" aria-pressed="false">市集摊车过磅</button>
+          </div>
         </div>
 
         <div class="ruler-chip" id="ruler-chip">
@@ -129,6 +133,8 @@
           <div class="legend-row"><span class="legend-swatch" style="border-color:#0ca678"></span>海岸栈道</div>
           <div class="legend-row"><span class="legend-dot" style="background:#e03131"></span>观澜桥（封闭）</div>
           <div class="legend-row" id="legend-tracks" hidden><span class="legend-swatch" style="border-color:#7048e8"></span>未显露实走轨迹</div>
+          <div class="legend-row" id="legend-market" hidden><span class="legend-dot" style="background:#d9480f"></span>市集摊车 / 过磅点</div>
+          <div class="legend-row" id="legend-market-endpoint" hidden><span class="legend-dot" style="background:#1971c2"></span>6 个领取端</div>
         </div>
       </div>
 
@@ -164,6 +170,15 @@
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
             <button id="btn-copy-verify" class="btn btn-sm" type="button">复制独立复算命令</button>
             <button id="btn-export-snapshot" class="btn btn-sm" type="button">导出测量快照</button>
+          </div>
+        </div>
+
+        <div class="panel-card market-canvas-card">
+          <h3><span class="num">3</span>市集摊车过磅图层</h3>
+          <p class="muted" style="margin-top:0">将沧口市集的 12 个摊位、6 辆过磅摊车和 6 个领取端叠加到当前制图画布；透明尺复印缩小按校准系数还原。</p>
+          <div id="market-canvas-summary" class="market-canvas-summary">正在载入市集台账…</div>
+          <div class="mode-row" style="margin-top:10px">
+            <button id="btn-goto-market" class="btn btn-sm btn-primary" type="button">进入市集台账核对</button>
           </div>
         </div>
 
@@ -323,6 +338,108 @@
         </div>
       </div>
     </section>
+
+    <!-- ========== ⑤ 市集摊车过磅 ========== -->
+    <section class="tab-panel" data-panel="market" id="panel-market">
+      <div class="market-panel">
+        <div class="market-wrap">
+          <div class="market-hero">
+            <div class="market-hero-copy">
+              <span class="entry-badge">现有制图画布 · 市集地图摊车过磅</span>
+              <h2>「完好箱数」以收件人的底联独立签验</h2>
+              <p>623 份原始底联与 6 次终端实测各 150 个交件时刻逐事件对齐；80 份收件人底联单独签字，三核后才计入完好箱数。透明尺复印缩小按校准系数还原。</p>
+            </div>
+            <div class="market-hero-metric">
+              <div class="mhm-label">收件底联签验完好箱数</div>
+              <div class="mhm-value" id="market-intact-boxes">—</div>
+              <div class="mhm-sub" id="market-intact-detail">正在由 80 份收件底联汇总…</div>
+            </div>
+          </div>
+
+          <div class="market-stat-grid" id="market-stat-grid"></div>
+
+          <div class="panel-card market-control-card">
+            <div class="market-controls-grid">
+              <div class="calibration-box">
+                <h3>透明尺复印缩小校准</h3>
+                <p class="muted" style="margin-top:0">透明尺随纸复印后刻长缩短；用已知原件刻长和复印实测长度求缩放，再把复印稿量得长度还原到原件坐标系。</p>
+                <div class="cal-grid">
+                  <label>原件刻长 mm
+                    <input id="cal-original-mm" type="number" min="1" step="0.1" value="300">
+                  </label>
+                  <label>复印实测 mm
+                    <input id="cal-copied-mm" type="number" min="1" step="0.1" value="284.4">
+                  </label>
+                  <label>复印稿量得 mm
+                    <input id="cal-measured-mm" type="number" min="0" step="0.1" value="100">
+                  </label>
+                  <div class="cal-outputs">
+                    <span>缩放 s <b id="out-cal-scale">—</b></span>
+                    <span>缩小 <b id="out-cal-shrink">—</b></span>
+                    <span>还原系数 <b id="out-cal-restore">—</b></span>
+                    <span>校正长度 <b id="out-cal-corrected">—</b></span>
+                  </div>
+                </div>
+              </div>
+              <div class="market-actions-box">
+                <h3>画布图层与复跑</h3>
+                <div class="verify-actions" style="margin:0 0 10px">
+                  <button id="btn-market-show-canvas" class="btn btn-primary" type="button">在制图画布显示市集层</button>
+                  <button id="btn-market-replay" class="btn btn-amber" type="button">重放 6×150 交件时刻</button>
+                  <button id="btn-copy-market-verify" class="btn" type="button">复制 Python 独立核对命令</button>
+                  <button id="btn-copy-market-perf" class="btn" type="button">复制资源/时延实测命令</button>
+                </div>
+                <div id="market-replay-result" class="market-replay-result muted">尚未执行浏览器内复算。</div>
+                <div id="market-report-status" class="market-report-status"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="market-two-col">
+            <div class="panel-card">
+              <h3>逐事件占用对齐 <span class="badge badge-green" id="market-alignment-badge">—</span></h3>
+              <div id="market-alignment-summary" class="muted"></div>
+              <div class="run-tabs" id="market-run-tabs"></div>
+              <div class="market-table-scroll">
+                <table class="track-table market-event-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>交件时刻</th>
+                      <th>终端</th>
+                      <th>原始底联</th>
+                      <th>摊车</th>
+                      <th style="text-align:right">完好箱数</th>
+                      <th>原件对齐</th>
+                      <th>收件底联</th>
+                    </tr>
+                  </thead>
+                  <tbody id="market-event-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h3>独立签验与交接样本</h3>
+              <div id="market-stub-summary"></div>
+              <div class="market-chip-list" id="market-stub-chips"></div>
+              <h4 style="margin:14px 0 6px;font-size:14px">交接异常、同名新单与失联零件</h4>
+              <div id="market-exception-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>验收检查与复跑证据</h3>
+            <div id="market-check-list" class="market-check-list"></div>
+            <p class="muted" style="margin-bottom:0">
+              独立复算：<span class="mono">python3 -I tools/verify_market.py</span>；
+              进程树 RSS / 清场余量实测：<span class="mono">python3 -I tools/market_perf.py --settle-seconds 60</span>；
+              Node 内核核对：<span class="mono">node tools/verify_market.cjs</span>。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -335,5 +452,9 @@
 <script src="assets/mapview.js"></script>
 <script src="assets/sheet.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/market_data.js"></script>
+<script src="assets/market.js"></script>
+<script src="assets/market_view.js"></script>
+<script src="assets/market_app.js"></script>
 </body>
 </html>

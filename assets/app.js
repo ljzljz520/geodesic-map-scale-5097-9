@@ -135,6 +135,7 @@
     $('#entry-screen').hidden = true;
     $('#studio').hidden = false;
     if (!studioMap) studioMap = new StudioMap($('#map-canvas'));
+    window.studioMap = studioMap;
     requestAnimationFrame(function () { studioMap.resize(); studioMap.render(); });
   }
 
@@ -151,7 +152,9 @@
       ruler: { x1: 28, y1: h - 70, x2: 204, y2: h - 70 },
       hoverRuler: null, dragRuler: null,
       panStart: null, selectStart: null, rulerDragStart: null,
-      showTracks: false, cursor: null, lastMeasurement: null
+      showTracks: false, cursor: null, lastMeasurement: null,
+      showMarket: false,
+      marketUi: { selectedId: null, copyScale: null, labels: true, fullLoad: true }
     };
     this._bind();
     this.resize();
@@ -259,6 +262,9 @@
 
   StudioMap.prototype.render = function () {
     var m = R.drawScene(this.ctx, D, this.state);
+    if (this.state.showMarket && window.Market && window.MarketView) {
+      window.MarketView.drawOverlay(this.ctx, this.state.transform, window.Market.getLedger(), this.state.marketUi);
+    }
     this.state.lastMeasurement = m;
     updateLiveReadout(m);
     this.positionChip(m);
@@ -327,6 +333,28 @@
     $('#legend-tracks').hidden = !on;
     if (on && locate) this.fitBounds(D.storyExtent, 26);
     else this.render();
+  };
+
+  StudioMap.prototype.setMarketLayer = function (on, uiPatch) {
+    this.state.showMarket = !!on;
+    if (uiPatch) {
+      Object.keys(uiPatch).forEach(function (key) { this.state.marketUi[key] = uiPatch[key]; }, this);
+    }
+    var btn = $('#tool-market');
+    if (btn) {
+      btn.classList.toggle('active', !!on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var legend = $('#legend-market');
+    if (legend) legend.hidden = !on;
+    var endpointLegend = $('#legend-market-endpoint');
+    if (endpointLegend) endpointLegend.hidden = !on;
+    this.render();
+  };
+
+  StudioMap.prototype.setMarketSelection = function (id) {
+    this.state.marketUi.selectedId = id || null;
+    this.render();
   };
 
   /* ================= 画布侧栏读数 ================= */

@@ -1,0 +1,225 @@
+{
+  "schema": "market-verification-report/v1",
+  "tool": "tools/verify_market.py",
+  "generatedAtUtc": "2026-12-08T12:33:16+00:00",
+  "ledgerPath": "data/market_ledger.json",
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "allPass": true
+  },
+  "metrics": {
+    "originalCount": 623,
+    "recipientStubCount": 80,
+    "recipientSignedBoxTotal": 1065,
+    "originalIntactBoxSum": 7899,
+    "crossSeatRetryCount": 46,
+    "sameNamePairCount": 31,
+    "newOrderCount": 62,
+    "pickupRequestCount": 2851,
+    "pickupP95Ms": 76,
+    "pickupP95LinearMs": 76.0,
+    "pickupMaxLatencyMs": 79,
+    "eventRowCount": 900,
+    "alignedEventRows": 900,
+    "recipientEventRows": 480,
+    "fullLoadDurationSeconds": 965.0,
+    "photocopyScale": 0.948,
+    "photocopyShrinkPercent": 5.200000000000005
+  },
+  "checks": [
+    {
+      "id": "acceptance-constants",
+      "name": "题面全部显式常量写入台账",
+      "pass": true,
+      "detail": "比对 23 个常量"
+    },
+    {
+      "id": "schema",
+      "name": "台账 schema 版本",
+      "pass": true,
+      "detail": "market-weighing-ledger/v1"
+    },
+    {
+      "id": "seed",
+      "name": "固定随机种子",
+      "pass": true,
+      "detail": "20261208"
+    },
+    {
+      "id": "counts-originals",
+      "name": "原始底联 623 份",
+      "pass": true,
+      "detail": "623 份"
+    },
+    {
+      "id": "counts-recipient-stubs",
+      "name": "收件人底联 80 份",
+      "pass": true,
+      "detail": "80 份"
+    },
+    {
+      "id": "counts-seats",
+      "name": "接手席 9 人",
+      "pass": true,
+      "detail": "9 席"
+    },
+    {
+      "id": "counts-endpoints",
+      "name": "领取端 6 个",
+      "pass": true,
+      "detail": "6 端"
+    },
+    {
+      "id": "counts-stalls-carts",
+      "name": "地图含 12 摊位与 6 摊车",
+      "pass": true,
+      "detail": "12 摊位 / 6 摊车"
+    },
+    {
+      "id": "counts-handover",
+      "name": "前任签件 60 / 正式修订 90",
+      "pass": true,
+      "detail": "60 签件 / 90 修订"
+    },
+    {
+      "id": "counts-retries",
+      "name": "跨席重试 46 次",
+      "pass": true,
+      "detail": "46 次"
+    },
+    {
+      "id": "counts-pairs-orders",
+      "name": "同名新单 31 对 / 62 单",
+      "pass": true,
+      "detail": "31 对 / 62 单"
+    },
+    {
+      "id": "counts-requests",
+      "name": "领取请求 2851 项",
+      "pass": true,
+      "detail": "2851 项"
+    },
+    {
+      "id": "counts-runs",
+      "name": "6 次终端复跑",
+      "pass": true,
+      "detail": "6 次"
+    },
+    {
+      "id": "counts-events",
+      "name": "每次复跑 150 个交件时刻",
+      "pass": true,
+      "detail": "150,150,150,150,150,150"
+    },
+    {
+      "id": "original-id-unique",
+      "name": "原始底联编号唯一",
+      "pass": true,
+      "detail": "唯一 623/623"
+    },
+    {
+      "id": "recipient-independently-signed",
+      "name": "收件人底联独立签验并逐份等于原件完好箱数",
+      "pass": true,
+      "detail": "不一致 0；签验合计 1065 箱；唯一签名 80"
+    },
+    {
+      "id": "recipient-box-total-fixed",
+      "name": "80 份收件底联签验合计为固定复算值 1065 箱",
+      "pass": true,
+      "detail": "1065 箱"
+    },
+    {
+      "id": "retry-clock-and-cross-seat",
+      "name": "46 次重试均跨席闭环，首条/最大回执时差 1246 ms",
+      "pass": true,
+      "detail": "异常 0；首条 1246 ms；最大 1246 ms"
+    },
+    {
+      "id": "same-name-identity",
+      "name": "31 对同名客户保持两个独立单号且不合并箱数",
+      "pass": true,
+      "detail": "识别 31 对；链接完整=True"
+    },
+    {
+      "id": "payment-zero-missed",
+      "name": "有效新单漏付零次",
+      "pass": true,
+      "detail": "漏付 0"
+    },
+    {
+      "id": "endpoint-distribution",
+      "name": "2851 项请求分布到 6 个领取端",
+      "pass": true,
+      "detail": "{\"T1\": 476, \"T2\": 475, \"T3\": 475, \"T4\": 475, \"T5\": 475, \"T6\": 475}"
+    },
+    {
+      "id": "triple-verification",
+      "name": "每项领取请求均完成三核",
+      "pass": true,
+      "detail": "0 项未三核"
+    },
+    {
+      "id": "latency-p95",
+      "name": "受理到领取回执 P95 ≤ 80 ms",
+      "pass": true,
+      "detail": "nearest-rank P95=76 ms；linear P95=76.00 ms；max=79 ms"
+    },
+    {
+      "id": "input-rate",
+      "name": "输入节奏平均为 39 笔/秒",
+      "pass": true,
+      "detail": "平均间隔 25.6411 ms；理论 25.6410 ms"
+    },
+    {
+      "id": "review-rounds",
+      "name": "现场复核三轮且全部通过",
+      "pass": true,
+      "detail": "3 轮"
+    },
+    {
+      "id": "event-alignment",
+      "name": "6×150=900 个交件时刻与原件/摊车/箱数逐事件对齐",
+      "pass": true,
+      "detail": "900/900 对齐；问题 0"
+    },
+    {
+      "id": "recipient-event-alignment",
+      "name": "80 份收件底联在六次复跑中形成 480 行签验观测",
+      "pass": true,
+      "detail": "480 行"
+    },
+    {
+      "id": "full-load-duration",
+      "name": "每次满载时间线末次为 965 秒",
+      "pass": true,
+      "detail": "965.000,965.000,965.000,965.000,965.000,965.000"
+    },
+    {
+      "id": "photocopy-ruler",
+      "name": "透明尺复印缩至 0.948（缩小 5.2%）并可按 1/s 还原",
+      "pass": true,
+      "detail": "s=0.948000；校正100mm=105.485mm"
+    },
+    {
+      "id": "cart-full-load",
+      "name": "6 辆摊车满载 24/24 箱",
+      "pass": true,
+      "detail": "CART-01=24/24,CART-02=24/24,CART-03=24/24,CART-04=24/24,CART-05=24/24,CART-06=24/24"
+    },
+    {
+      "id": "missing-original-parts",
+      "name": "7 件原件失联零件隔离且不计入收件底联",
+      "pass": true,
+      "detail": "7 件"
+    },
+    {
+      "id": "market-geography",
+      "name": "摊位/摊车/领取端坐标均在市集画布范围内",
+      "pass": true,
+      "detail": "24 个地图实体"
+    }
+  ]
+}

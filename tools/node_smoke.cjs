@@ -25,8 +25,11 @@ const MM = require(path.join(ROOT, 'assets', 'mapmath.js'));
 const D = require(path.join(ROOT, 'assets', 'map_data.js'));
 const G = require(path.join(ROOT, 'assets', 'geometry.js'));
 const A = require(path.join(ROOT, 'assets', 'analysis.js'));
+const Market = require(path.join(ROOT, 'assets', 'market.js'));
 const snapshot = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'app_measurements.json'), 'utf8'));
 const report = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'verification_report.json'), 'utf8'));
+const marketLedger = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'market_ledger.json'), 'utf8'));
+const marketKernel = Market.reconcileLedger(marketLedger);
 
 console.log('[1] 共享内核与基准快照');
 const canon = G.buildCanonicalMeasurements(D);
@@ -60,6 +63,16 @@ check('推荐分配总刻线 ≤ 30', reco.totalTicks <= D.tickBudget, 'total=' 
 check('推荐方案三组齐全', D.groups.every(function (g) { return reco.allocation[g.id]; }));
 check('Python 报告 13/13 通过', report.summary.allPass && report.summary.passed === 13, JSON.stringify(report.summary));
 
+console.log('[2b] 市集摊车过磅共享内核');
+check('市集台账内核 26/26 通过', marketKernel.ok && marketKernel.passed === 26, marketKernel.passed + '/' + marketKernel.checks.length);
+check('市集题面数量齐备', marketLedger.constants.originalStubCount === 623 &&
+  marketLedger.constants.recipientStubCount === 80 && marketLedger.constants.pickupRequestCount === 2851 &&
+  marketLedger.constants.terminalRunCount === 6 && marketLedger.constants.eventsPerTerminalRun === 150);
+check('市集 900 事件全部对齐且 480 行收件观测', marketKernel.alignment.aligned === 900 &&
+  marketKernel.alignment.recipientMatchedRows === 480, JSON.stringify(marketKernel.alignment));
+check('收件底联签验合计 1065 箱且 P95=76 ms', marketKernel.summary.intactBoxCountByRecipientStub === 1065 &&
+  marketKernel.summary.pickupP95Ms === 76, String(marketKernel.summary.intactBoxCountByRecipientStub));
+
 /* ---------- 3. HTML/JS 接线静态检查 ---------- */
 console.log('[3] DOM ID 与脚本路径接线');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -80,6 +93,18 @@ const srcs = (html.match(/<script src="([^"]+)"/g) || []).map(function (s) {
 });
 srcs.forEach(function (src) {
   check('脚本文件存在 ' + src, fs.existsSync(path.join(ROOT, src)));
+});
+const marketAppjs = fs.readFileSync(path.join(ROOT, 'assets', 'market_app.js'), 'utf8');
+const marketIdRefs = {};
+const reMarketId = /['(]#([A-Za-z0-9_-]+)/g;
+let mmMarket;
+while ((mmMarket = reMarketId.exec(marketAppjs)) !== null) { marketIdRefs[mmMarket[1]] = true; }
+Object.keys(marketIdRefs).forEach(function (id) {
+  check('market_app.js 引用的 #' + id + ' 在 index.html 存在', !!htmlIds[id]);
+});
+['tools/generate_market_ledger.cjs', 'tools/verify_market.cjs', 'tools/verify_market.py', 'tools/market_perf.py',
+  'data/market_ledger.json', 'data/market_verification_report.json', 'data/market_performance_report.json'].forEach(function (f) {
+  check('市集核对/性能文件存在 ' + f, fs.existsSync(path.join(ROOT, f)));
 });
 ['entry.py', '启动图形入口.sh', 'tools/verify_distances.py', 'data/verification_report.json'].forEach(function (f) {
   check('入口/复算文件存在 ' + f, fs.existsSync(path.join(ROOT, f)));
@@ -103,14 +128,14 @@ function makeCtx() {
 
 const elCache = {};
 function makeEl(id) {
-  const isInput = /^(sheet-frame-|sheet-bar-)/.test(id) && !/^out-/.test(id);
+  const isInput = /^(sheet-frame-|sheet-bar-|cal-)/.test(id) && !/^out-/.test(id);
   const el = {
     id: id || '',
     tagName: isInput ? 'INPUT' : (/^out-/.test(id || '') ? 'OUTPUT' : 'DIV'),
     width: id === 'entry-preview' ? 960 : 300,
     height: id === 'entry-preview' ? 300 : 150,
     value: '', textContent: '', innerHTML: '', hidden: false,
-    style: {}, dataset: {},
+    style: {}, dataset: {}, attrs: {},
     listeners: {},
     classList: {
       _set: new Set(),
@@ -121,6 +146,8 @@ function makeEl(id) {
     },
     addEventListener: function (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
     removeEventListener: function () {},
+    setAttribute: function (name, value) { this.attrs[name] = String(value); },
+    getAttribute: function (name) { return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null; },
     setPointerCapture: function () {}, releasePointerCapture: function () {},
     select: function () {}, focus: function () {},
     click: function () { (this.listeners.click || []).forEach(function (f) { f.call(el, { preventDefault: function () {} }); }); },
@@ -142,6 +169,7 @@ const docStub = {
   addEventListener: function (type, fn) { if (type === 'DOMContentLoaded') domReady.push(fn); },
   createElement: function (tag) { return makeEl('created-' + tag); },
   execCommand: function () { return true; },
+  getElementById: function (id) { return elCache[id] || (elCache[id] = makeEl(id)); },
   querySelector: function (sel) {
     const m = /#([A-Za-z0-9_-]+)/.exec(sel || '');
     const id = m ? m[1] : 'anonymous';
@@ -152,11 +180,11 @@ const docStub = {
     if (qsaCache[sel]) return qsaCache[sel];
     let out = [];
     if (sel.indexOf('main-tabs .tab') >= 0) {
-      out = ['canvas', 'sheet', 'ticks', 'verify'].map(function (p) {
+      out = ['canvas', 'sheet', 'ticks', 'verify', 'market'].map(function (p) {
         const e = makeEl('tab-' + p); e.dataset.tab = p; return e;
       });
     } else if (sel === '.tab-panel') {
-      out = ['canvas', 'sheet', 'ticks', 'verify'].map(function (p) {
+      out = ['canvas', 'sheet', 'ticks', 'verify', 'market'].map(function (p) {
         const e = makeEl('panel-' + p); e.dataset.panel = p; return e;
       });
     } else if (sel.indexOf('sheet-proj-seg') >= 0) {
@@ -183,7 +211,20 @@ const sandbox = {
   Blob: function (parts, opts) { this.parts = parts; this.opts = opts; },
   URL: { createObjectURL: function () { return 'blob:smoke'; }, revokeObjectURL: function () {} },
   document: docStub,
-  fetch: function () {
+  fetch: function (url) {
+    const urlText = String(url || '');
+    let marketFile = '';
+    if (urlText.indexOf('data/market_verification_report.json') >= 0) {
+      marketFile = 'data/market_verification_report.json';
+    } else if (urlText.indexOf('data/market_performance_report.json') >= 0) {
+      marketFile = 'data/market_performance_report.json';
+    }
+    if (marketFile) {
+      try {
+        const marketReport = JSON.parse(fs.readFileSync(path.join(ROOT, marketFile), 'utf8'));
+        return Promise.resolve({ ok: true, json: function () { return Promise.resolve(marketReport); } });
+      } catch (e) { /* 落到基准报告桩 */ }
+    }
     return Promise.resolve({ ok: true, json: function () { return Promise.resolve(report); } });
   }
 };
@@ -191,13 +232,14 @@ sandbox.window = sandbox;
 sandbox.self = sandbox;
 vm.createContext(sandbox);
 
-const scripts = ['mapmath.js', 'map_data.js', 'geometry.js', 'analysis.js', 'mapview.js', 'sheet.js', 'app.js'];
+const scripts = ['mapmath.js', 'map_data.js', 'geometry.js', 'analysis.js', 'mapview.js', 'sheet.js', 'app.js',
+  'market_data.js', 'market.js', 'market_view.js', 'market_app.js'];
 try {
   scripts.forEach(function (f) {
     const code = fs.readFileSync(path.join(ROOT, 'assets', f), 'utf8');
     vm.runInContext(code, sandbox, { filename: 'assets/' + f });
   });
-  check('七个浏览器脚本在同一上下文加载无异常', true);
+  check(scripts.length + ' 个浏览器脚本在同一上下文加载无异常', true);
 } catch (e) {
   check('浏览器脚本加载', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));
   finish(1);
@@ -286,10 +328,84 @@ setTimeout(function () {
     elCache['btn-copy-verify'].click();
     check('复制复算命令的降级路径无异常', true);
 
+    console.log('[4b] 市集面板、校准、复跑与画布命中');
+    check('VM 暴露 Market/MarketView/MarketApp', !!sandbox.Market && !!sandbox.MarketView && !!sandbox.MarketApp);
+    check('市场 Hero 汇总收件签验 1065 箱', elCache['market-intact-boxes'].textContent.replace(/,/g, '').indexOf('1065') >= 0,
+      elCache['market-intact-boxes'].textContent);
+    check('市场统计网格渲染 10 张卡片', (elCache['market-stat-grid'].innerHTML.match(/market-stat-card/g) || []).length === 10);
+    check('市场实时核对清单渲染 26 项', (elCache['market-check-list'].innerHTML.match(/class="market-check /g) || []).length === 26);
+    check('RUN-01 事件表渲染 150 行', (elCache['market-event-tbody'].innerHTML.match(/<tr /g) || []).length === 150);
+    check('六个运行页签均已渲染', (elCache['market-run-tabs'].innerHTML.match(/class="run-tab/g) || []).length === 6);
+    check('80 个收件底联芯片均已渲染', (elCache['market-stub-chips'].innerHTML.match(/market-stub-chip/g) || []).length === 80);
+    check('31 对同名新单与 7 件失联零件已渲染',
+      elCache['market-exception-list'].innerHTML.indexOf('PAIR-NAME-31') >= 0 &&
+      elCache['market-exception-list'].innerHTML.indexOf('PART-LOST-07') >= 0);
+    check('复印校准默认值输出 0.94800/5.20%/1.05485/105.49',
+      elCache['out-cal-scale'].textContent === '0.94800' &&
+      elCache['out-cal-shrink'].textContent === '5.20%' &&
+      elCache['out-cal-restore'].textContent === '1.05485' &&
+      elCache['out-cal-corrected'].textContent === '105.49 mm',
+      [elCache['out-cal-scale'].textContent, elCache['out-cal-shrink'].textContent,
+        elCache['out-cal-restore'].textContent, elCache['out-cal-corrected'].textContent].join(' | '));
+    elCache['cal-measured-mm'].value = '200';
+    (elCache['cal-measured-mm'].listeners.input || []).forEach(function (fn) { fn(); });
+    check('校准输入联动：复印稿 200mm 还原为 210.97mm', elCache['out-cal-corrected'].textContent.indexOf('210.97') >= 0,
+      elCache['out-cal-corrected'].textContent);
+
+    const marketReportHtml = elCache['market-report-status'].innerHTML;
+    check('Python 市场核对报告载入面板', marketReportHtml.indexOf('Python 独立台账核对') >= 0, marketReportHtml.slice(0, 240));
+    check('市场性能报告载入面板', marketReportHtml.indexOf('资源实测') >= 0, marketReportHtml.slice(0, 400));
+
+    tabs[4].click();
+    check('第五个 market 页签可切换', tabs[4].classList.contains('active') && tabs[4].dataset.tab === 'market');
+    elCache['btn-goto-market'].click();
+    check('画布侧“进入市集台账核对”按钮无异常', true);
+
+    elCache['btn-market-show-canvas'].click();
+    const sm = sandbox.studioMap;
+    check('市集图层开启、按钮激活且图例显示',
+      !!sm && sm.state.showMarket === true &&
+      elCache['tool-market'].classList.contains('active') &&
+      elCache['legend-market'].hidden === false &&
+      elCache['legend-market-endpoint'].hidden === false);
+
+    elCache['btn-market-replay'].click();
+    check('浏览器内 6×150 重放结果渲染',
+      elCache['market-replay-result'].innerHTML.indexOf('900') >= 0 &&
+      elCache['market-replay-result'].innerHTML.indexOf('P95') >= 0,
+      elCache['market-replay-result'].textContent.slice(0, 180));
+
+    const vmCart = sandbox.Market.getLedger().carts[0];
+    const cartPoint = sandbox.Geometry.geoToScreen(sm.state.transform, vmCart.lon, vmCart.lat);
+    pointerEvent('pointerdown', cartPoint[0], cartPoint[1], elCache['map-canvas']);
+    pointerEvent('pointerup', cartPoint[0], cartPoint[1], elCache['map-canvas']);
+    check('画布点击命中并选中 CART-01', sm.state.marketUi.selectedId === 'CART-01',
+      'point=' + JSON.stringify(cartPoint) + ' selected=' + sm.state.marketUi.selectedId);
+
+    sandbox.MarketApp.selectRun('RUN-03');
+    check('MarketApp.selectRun 切换到 RUN-03 的 150 行',
+      elCache['market-event-tbody'].innerHTML.indexOf('data-run="RUN-03"') >= 0 &&
+      (elCache['market-event-tbody'].innerHTML.match(/<tr /g) || []).length === 150);
+    elCache['market-run-tabs'].listeners.click[0]({ target: { dataset: { run: 'RUN-02' } } });
+    check('运行页签事件委托可切回 RUN-02', elCache['market-event-tbody'].innerHTML.indexOf('data-run="RUN-02"') >= 0);
+
+    elCache['btn-copy-market-verify'].click();
+    elCache['btn-copy-market-perf'].click();
+    check('市集复制命令的剪贴板降级路径无异常', true);
+
+    elCache['tool-market'].click();
+    check('市集图层可关闭并隐藏两组图例',
+      sm.state.showMarket === false &&
+      elCache['tool-market'].classList.contains('active') === false &&
+      elCache['legend-market'].hidden === true &&
+      elCache['legend-market-endpoint'].hidden === true);
+
     // 等微任务把 fetch 报告灌进面板
     setTimeout(function () {
       check('报告加载后状态面板渲染', elCache['report-status'].innerHTML.indexOf('独立复算一致') >= 0);
       check('入口复算行渲染', elCache['entry-verify-line'].innerHTML.indexOf('13') >= 0);
+      check('市集复制命令反馈包含性能命令', elCache['market-report-status'].innerHTML.indexOf('market_perf.py') >= 0,
+        elCache['market-report-status'].textContent.slice(0, 240));
       finish(failures ? 1 : 0);
     }, 30);
   } catch (e) {
