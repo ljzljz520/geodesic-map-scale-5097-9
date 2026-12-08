@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>海岸山谷地图比例尺工作台</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ================= 独立图形入口 ================= -->
+<section id="entry-screen" class="entry">
+  <div class="entry-card">
+    <span class="entry-badge">独立图形入口 · 纯本地运行 · 无需联网</span>
+    <h1>海岸山谷地图比例尺工作台</h1>
+    <p class="entry-sub">
+      打开一张跨纬度的海岸底图即可开始：山谷步道临时封桥，游客手里只有纸图上的一条刻尺——
+      量直线会低估实际步程，按最长绕行刻尺又读不清短途段。制图程序在此为当日客群分配有限刻线，
+      并用一组事后归档、初始不显露的实走轨迹，检验究竟误导了哪一趟返程。
+    </p>
+
+    <div class="entry-preview-wrap">
+      <canvas id="entry-preview" width="960" height="300"></canvas>
+      <span class="entry-preview-tag">跨纬度海岸底图预览 · 22.2°N – 45.8°N</span>
+    </div>
+
+    <div class="entry-grid">
+      <div class="entry-feature">
+        <div class="ico"><span class="feat-ico" style="background:#e3f4f6;color:#085663">图</span></div>
+        <h4>跨纬度海岸底图</h4>
+        <p>196 个岸线点、海湾岛屿、河谷步道，画布中平移、缩放、切换三种投影并框选绘制区域。</p>
+      </div>
+      <div class="entry-feature">
+        <div class="ico"><span class="feat-ico" style="background:#fff3e0;color:#b35c00">尺</span></div>
+        <h4>标尺端点地距</h4>
+        <p>刻尺端点反算经纬度后用 Vincenty 求地距；换投影、挤压版心、拖动标尺都会改变读数。</p>
+      </div>
+      <div class="entry-feature">
+        <div class="ico"><span class="feat-ico" style="background:#ebfbee;color:#1b6b32">线</span></div>
+        <h4>有限刻线分配</h4>
+        <p>30 格刻线在三组当日客群间分配，量化量程与短途可读性的此消彼长。</p>
+      </div>
+      <div class="entry-feature">
+        <div class="ico"><span class="feat-ico" style="background:#ffe3e3;color:#c92a2a">核</span></div>
+        <h4>实走轨迹核验</h4>
+        <p>显露未公开 GPS 轨迹，对照刻尺读数，定位被误导的返程；Python 独立复算全部端点地距。</p>
+      </div>
+    </div>
+
+    <div class="entry-actions">
+      <button id="btn-open-studio" class="btn btn-primary btn-large">打开跨纬度海岸底图 →</button>
+      <button id="btn-verify-entry" class="btn btn-large">查看独立复算结果</button>
+    </div>
+
+    <pre class="entry-cmd"><span class="prompt">$</span><span>python3 -I tools/verify_distances.py</span><button id="btn-copy-cmd" class="btn btn-sm" type="button">复制命令</button></pre>
+    <div id="entry-verify-line" class="entry-verify-line muted">正在读取 data/verification_report.json …（若以 file:// 直接打开，请用 <b>启动图形入口.sh</b> 或 <b>python3 entry.py</b> 启动本地服务）</div>
+  </div>
+</section>
+
+<!-- ================= 工作台 ================= -->
+<div id="studio" class="studio" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M3 17h18"/><path d="M5 17V9l3 2V7l4 3V6l4 3v8"/><path d="M9 21h.01M15 21h.01"/>
+        </svg>
+      </span>
+      <span>海岸山谷地图比例尺工作台<span class="brand-sub">COAST SCALE BENCH · 当日封桥版</span></span>
+    </div>
+    <nav class="tabs" id="main-tabs">
+      <button class="tab active" data-tab="canvas" type="button">① 制图画布</button>
+      <button class="tab" data-tab="sheet" type="button">② 图幅拼版编辑器</button>
+      <button class="tab" data-tab="ticks" type="button">③ 刻线分配</button>
+      <button class="tab" data-tab="verify" type="button">④ 实走轨迹核验</button>
+    </nav>
+    <div class="topbar-actions">
+      <button id="btn-back-entry" class="btn btn-sm btn-ghost" type="button">返回入口</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ========== ① 制图画布 ========== -->
+    <section class="tab-panel active" data-panel="canvas">
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="map-canvas"></canvas>
+
+        <div class="canvas-toolbar">
+          <div class="tool-group">
+            <span class="tool-label">操作</span>
+            <button id="tool-mode-pan" class="icon-btn active" type="button" title="平移地图（拖动）" aria-label="平移地图">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
+            </button>
+            <button id="tool-mode-select" class="icon-btn" type="button" title="框选绘制区域（拖出矩形）" aria-label="框选绘制区域">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            </button>
+          </div>
+          <div class="tool-group">
+            <span class="tool-label">投影</span>
+            <div class="seg" id="proj-seg">
+              <button type="button" data-proj="mercator" class="active">Web 墨卡托</button>
+              <button type="button" data-proj="eqc">等距圆柱</button>
+              <button type="button" data-proj="lcc">兰伯特圆锥</button>
+            </div>
+          </div>
+          <div class="tool-group">
+            <button id="tool-zoom-out" class="icon-btn" type="button" title="缩小">−</button>
+            <button id="tool-zoom-in" class="icon-btn" type="button" title="放大">＋</button>
+            <button id="tool-fit-coast" class="btn btn-sm" type="button">海岸全幅</button>
+            <button id="tool-locate-story" class="btn btn-sm" type="button">定位山谷步道</button>
+          </div>
+          <div class="tool-group">
+            <button id="tool-tracks" class="btn btn-sm" type="button">显露实走轨迹</button>
+          </div>
+        </div>
+
+        <div class="ruler-chip" id="ruler-chip">
+          <div class="rc-title">标尺端点地距 · VINCENTY</div>
+          <div class="rc-value" id="chip-value">—</div>
+          <div class="rc-sub" id="chip-sub">拖动尺身或端点手柄</div>
+        </div>
+
+        <div class="canvas-hud" id="canvas-hud"></div>
+
+        <div class="canvas-legend">
+          <h5>图例</h5>
+          <div class="legend-row"><span class="legend-swatch" style="border-color:#343a40"></span>山谷步道主线</div>
+          <div class="legend-row"><span class="legend-swatch dash" style="border-color:#e03131"></span>封桥下游绕行线</div>
+          <div class="legend-row"><span class="legend-swatch" style="border-color:#0ca678"></span>海岸栈道</div>
+          <div class="legend-row"><span class="legend-dot" style="background:#e03131"></span>观澜桥（封闭）</div>
+          <div class="legend-row" id="legend-tracks" hidden><span class="legend-swatch" style="border-color:#7048e8"></span>未显露实走轨迹</div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="measure-hero">
+          <div class="mh-label">当前标尺端点地距</div>
+          <div class="mh-value" id="live-distance">—</div>
+          <div class="mh-meta" id="live-meta">等待画布初始化…</div>
+        </div>
+
+        <div class="panel-card">
+          <h3><span class="num">1</span>绘制区域</h3>
+          <div class="mode-row" style="margin-bottom:10px">
+            <button id="btn-select-region" class="btn" type="button">框选绘制区域</button>
+            <button id="btn-full-coast" class="btn" type="button">选取跨纬度海岸全幅</button>
+          </div>
+          <dl class="kv" id="region-kv">
+            <dt>状态</dt><dd id="region-status">未选取（当前为海岸全幅视图）</dd>
+            <dt>经度范围</dt><dd id="region-lon">118.70°E – 122.30°E</dd>
+            <dt>纬度范围</dt><dd id="region-lat">22.40°N – 45.60°N</dd>
+            <dt>纬度跨度</dt><dd id="region-span">23.20° ≈ 2575 km</dd>
+          </dl>
+        </div>
+
+        <div class="panel-card">
+          <h3><span class="num">2</span>标尺端点地距核对成图</h3>
+          <p class="muted" style="margin-top:0">固定基准画幅 1000×720 回放标准流程：初始适配海岸全幅 → 沿狭长海岸带拖选区域 → 成图适配 → 标尺端点反算地距。数值与 <span class="mono">data/app_measurements.json</span> 一致，并由 Python 独立复算。</p>
+          <table class="scenario-table">
+            <thead><tr><th>基准场景</th><th style="text-align:right">端点地距</th></tr></thead>
+            <tbody id="canon-tbody"></tbody>
+          </table>
+          <div id="report-status" style="margin-top:10px"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button id="btn-copy-verify" class="btn btn-sm" type="button">复制独立复算命令</button>
+            <button id="btn-export-snapshot" class="btn btn-sm" type="button">导出测量快照</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>操作提示</h3>
+          <ul class="muted" style="margin:0;padding-left:18px">
+            <li>平移模式下拖动地图；滚轮以光标为锚缩放。</li>
+            <li>框选模式下拖出矩形，松开即确定绘制区域并重新成图。</li>
+            <li>拖动标尺两端的圆形手柄可改变端点；拖动尺身整体移动。</li>
+            <li>切换投影后同一刻尺像素对应的地面长度会变化，请看端点地距。</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ========== ② 图幅拼版编辑器 ========== -->
+    <section class="tab-panel" data-panel="sheet" hidden>
+      <div class="sheet-stage">
+        <div style="width:min(100%,1060px)">
+          <canvas id="sheet-canvas"></canvas>
+          <p class="sheet-note">1120 × 792 逻辑图纸（2× 渲染）；直接拖动图中比例尺可调整拼版位置，右侧滑块挤压版心、更换投影。</p>
+        </div>
+      </div>
+      <aside class="side-panel">
+        <div class="measure-hero">
+          <div class="mh-label">图幅标尺端点地距（实时）</div>
+          <div class="mh-value" id="sheet-distance">—</div>
+          <div class="mh-meta" id="sheet-meta"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>投影切换</h3>
+          <div class="seg" id="sheet-proj-seg" style="width:100%">
+            <button type="button" data-proj="mercator" class="active" style="flex:1">墨卡托</button>
+            <button type="button" data-proj="eqc" style="flex:1">等距圆柱</button>
+            <button type="button" data-proj="lcc" style="flex:1">兰伯特圆锥</button>
+          </div>
+          <p class="muted" id="sheet-proj-desc" style="margin-bottom:0"></p>
+        </div>
+
+        <div class="panel-card">
+          <h3>拼版预设</h3>
+          <div class="mode-row">
+            <button id="sheet-preset-normal" class="btn" type="button">常规拼版</button>
+            <button id="sheet-preset-squeezed" class="btn btn-amber" type="button">版心挤压 · 标尺北移</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>版心（版心挤压）</h3>
+          <label class="range-row"><span>宽度</span><input id="sheet-frame-w" type="range" min="240" max="1120" step="2" value="992"><output id="out-frame-w">992</output></label>
+          <label class="range-row"><span>高度</span><input id="sheet-frame-h" type="range" min="240" max="792" step="2" value="596"><output id="out-frame-h">596</output></label>
+          <label class="range-row"><span>X 位置</span><input id="sheet-frame-x" type="range" min="0" max="1120" step="1" value="64"><output id="out-frame-x">64</output></label>
+          <label class="range-row"><span>Y 位置</span><input id="sheet-frame-y" type="range" min="0" max="792" step="1" value="92"><output id="out-frame-y">92</output></label>
+        </div>
+
+        <div class="panel-card">
+          <h3>比例尺元素</h3>
+          <label class="range-row"><span>标尺 X</span><input id="sheet-bar-x" type="range" min="0" max="1000" step="1" value="470"><output id="out-bar-x">470</output></label>
+          <label class="range-row"><span>标尺 Y</span><input id="sheet-bar-y" type="range" min="0" max="792" step="1" value="628"><output id="out-bar-y">628</output></label>
+          <label class="range-row"><span>刻尺长度</span><input id="sheet-bar-len" type="range" min="80" max="320" step="2" value="180"><output id="out-bar-len">180</output></label>
+        </div>
+
+        <div class="panel-card">
+          <h3>布局核对</h3>
+          <div id="sheet-checks"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ========== ③ 刻线分配 ========== -->
+    <section class="tab-panel" data-panel="ticks" hidden>
+      <div class="ticks-panel">
+        <div class="ticks-wrap">
+          <div class="budget-bar">
+            <h3 style="margin:0 0 4px;font-size:15px">当日制图程序的有限刻线预算</h3>
+            <div class="muted">总刻线格 <b id="budget-total">30</b> 格，分配给三组当日客群的纸图刻尺；每格代表的地面距离（刻线值）由各组路线需求决定。</div>
+            <div class="budget-track" id="budget-track"></div>
+            <div class="budget-meta">
+              <span id="budget-used-text">已分配 30 / 30 格</span>
+              <span id="budget-state-text"></span>
+            </div>
+          </div>
+
+          <div class="ticks-actions">
+            <button id="btn-apply-reco" class="btn btn-primary" type="button">应用平衡分配（预算内搜索）</button>
+            <button id="btn-reset-alloc" class="btn" type="button">恢复当日实际发放</button>
+            <button id="btn-recheck-tracks" class="btn btn-amber" type="button">用当前分配重新核验返程</button>
+          </div>
+
+          <div class="group-cards" id="group-cards"></div>
+
+          <div class="tradeoff" id="tradeoff-note"></div>
+
+          <div class="panel-card">
+            <h3>分配如何影响读数</h3>
+            <div class="kv">
+              <dt>量程</dt><dd>刻线数 × 每格公里数；量程不足时长途段需要反复挪尺，误差累积。</dd>
+              <dt>短途可读性</dt><dd>当关键短途段短于一个刻线格，段端落在刻线之间，只能估读；分度越大越读不清。</dd>
+              <dt>直线 vs 步程</dt><dd>刻尺量的是两端直线（端点地距）；山谷步道蜿蜒且封桥绕行，实走轨迹显著更长——刻线再细也不能自动纠正几何低估。</dd>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ④ 实走轨迹核验 ========== -->
+    <section class="tab-panel" data-panel="verify" hidden>
+      <div class="verify-panel">
+        <div class="verify-wrap">
+          <div class="verdict-banner">
+            <div class="v-icon" aria-hidden="true">
+              <span style="display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);font-size:30px;font-weight:900">!</span>
+            </div>
+            <div>
+              <h2 id="verdict-title">核验结论</h2>
+              <p id="verdict-conclusion">正在计算…</p>
+            </div>
+          </div>
+
+          <div class="verify-actions">
+            <button id="btn-reveal-tracks" class="btn btn-danger" type="button">在制图画布显露未显露实走轨迹</button>
+            <button id="btn-hide-tracks" class="btn" type="button">隐藏轨迹</button>
+            <button id="btn-goto-canvas" class="btn btn-primary" type="button">前往制图画布查看</button>
+          </div>
+
+          <table class="track-table">
+            <thead>
+              <tr>
+                <th>返程（事后 GPS 归档）</th>
+                <th>客群</th>
+                <th style="text-align:right">直线端点</th>
+                <th style="text-align:right">刻尺读数</th>
+                <th style="text-align:right">实走轨迹</th>
+                <th style="text-align:right">少估</th>
+                <th style="text-align:right">低估比例</th>
+              </tr>
+            </thead>
+            <tbody id="track-tbody"></tbody>
+          </table>
+
+          <div class="evidence-grid" style="margin-top:16px">
+            <div class="evidence-card">
+              <h4>核验方法（两组数据分离）</h4>
+              <ul>
+                <li>纸图侧：仅用各组当日分配的刻尺分度，对返程两端直线端点地距就近读刻线。</li>
+                <li>实测侧：<b>另外一组未显露的实走轨迹</b>（data/map_data.json 的 hiddenTracks），按 WGS84 Vincenty 逐段累加。</li>
+                <li>两组数据在界面初始状态互不可见；点击“显露”后才在画布叠加，并输出偏差排名。</li>
+                <li>tools/verify_distances.py 用独立 Python 实现复算全部端点地距与轨迹长度。</li>
+              </ul>
+            </div>
+            <div class="evidence-card">
+              <h4>关键证据</h4>
+              <ul id="verify-evidence"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/mapmath.js"></script>
+<script src="assets/map_data.js"></script>
+<script src="assets/geometry.js"></script>
+<script src="assets/analysis.js"></script>
+<script src="assets/mapview.js"></script>
+<script src="assets/sheet.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

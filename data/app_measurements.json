@@ -1,0 +1,486 @@
+{
+  "schema": "scale-ruler-measurements/v1",
+  "generatedBy": "tools/generate_measurements.cjs",
+  "mapMeta": {
+    "title": "海岸山谷地图比例尺工作台",
+    "subtitle": "跨纬度海岸底图 · 封桥绕行 · 有限刻线分配 · 实走轨迹核验",
+    "crs": "WGS84 经纬度 + 三种投影",
+    "buildSeed": 20261208
+  },
+  "geodesic": {
+    "ellipsoid": "WGS84",
+    "method": "Vincenty inverse",
+    "R_sphere_projection": 6371000
+  },
+  "canonicalSelection": {
+    "lonMin": 117.49227365642948,
+    "lonMax": 123.50772634357052,
+    "latMin": 22.161443530377635,
+    "latMax": 45.78008686374277
+  },
+  "canonicalScenarios": [
+    {
+      "id": "canvas_mercator",
+      "kind": "canvas",
+      "title": "制图画布·Web 墨卡托投影",
+      "projection": "mercator",
+      "canvas": {
+        "width": 1000,
+        "height": 720
+      },
+      "selectedRegion": {
+        "lonMin": 117.49227365642948,
+        "lonMax": 123.50772634357052,
+        "latMin": 22.161443530377635,
+        "latMax": 45.78008686374277
+      },
+      "ruler": {
+        "x1": 410,
+        "y1": 652,
+        "x2": 590,
+        "y2": 652
+      },
+      "transform": {
+        "projection": "mercator",
+        "k": 0.00020556511246137753,
+        "a": -2254.3646108992125,
+        "b": 1209.6865871586442
+      },
+      "endpoint1": {
+        "lon": 116.56261278659855,
+        "lat": 23.69250382521855
+      },
+      "endpoint2": {
+        "lon": 124.43738721340145,
+        "lat": 23.69250382521855
+      },
+      "groundDistanceM": 803062.4244288238,
+      "screenLengthPx": 180,
+      "projectedLengthM": 875634.964730794,
+      "midpoint": {
+        "lon": 120.5,
+        "lat": 23.69250382521855
+      },
+      "scaleFactor": {
+        "kx": 1.092042623001052,
+        "ky": 1.092042623001052,
+        "k": 1.092042623001052
+      }
+    },
+    {
+      "id": "canvas_eqc",
+      "kind": "canvas",
+      "title": "制图画布·等距圆柱投影",
+      "projection": "eqc",
+      "canvas": {
+        "width": 1000,
+        "height": 720
+      },
+      "selectedRegion": {
+        "lonMin": 117.49227365642948,
+        "lonMax": 123.50772634357052,
+        "latMin": 22.161443530377635,
+        "latMax": 45.78008686374277
+      },
+      "ruler": {
+        "x1": 410,
+        "y1": 652,
+        "x2": 590,
+        "y2": 652
+      },
+      "transform": {
+        "projection": "eqc",
+        "k": 0.00025130666970523,
+        "a": -2867.2552177309485,
+        "b": 1309.279969793476
+      },
+      "endpoint1": {
+        "lon": 117.27927590908655,
+        "lat": 23.521304813207745
+      },
+      "endpoint2": {
+        "lon": 123.72072409091344,
+        "lat": 23.521304813207745
+      },
+      "groundDistanceM": 657775.1276984547,
+      "screenLengthPx": 180,
+      "projectedLengthM": 716256.358062963,
+      "midpoint": {
+        "lon": 120.5,
+        "lat": 23.521304813207745
+      },
+      "scaleFactor": {
+        "kx": 1.0906175107714702,
+        "ky": 1,
+        "k": 1.0906175107714702
+      }
+    },
+    {
+      "id": "canvas_lcc",
+      "kind": "canvas",
+      "title": "制图画布·兰伯特等角圆锥",
+      "projection": "lcc",
+      "canvas": {
+        "width": 1000,
+        "height": 720
+      },
+      "selectedRegion": {
+        "lonMin": 117.49227365642948,
+        "lonMax": 123.50772634357052,
+        "latMin": 22.161443530377635,
+        "latMax": 45.78008686374277
+      },
+      "ruler": {
+        "x1": 410,
+        "y1": 652,
+        "x2": 590,
+        "y2": 652
+      },
+      "transform": {
+        "projection": "lcc",
+        "k": 0.00025163869235263957,
+        "a": 500.00000000000034,
+        "b": 359.61743232010815
+      },
+      "endpoint1": {
+        "lon": 117.0176069437662,
+        "lat": 23.452903386615628
+      },
+      "endpoint2": {
+        "lon": 123.98239305623379,
+        "lat": 23.452903386615628
+      },
+      "groundDistanceM": 711573.5614003616,
+      "screenLengthPx": 180,
+      "projectedLengthM": 715311.2993758246,
+      "midpoint": {
+        "lon": 120.5,
+        "lat": 23.452903386615628
+      },
+      "scaleFactor": 1.0070097133865243
+    },
+    {
+      "id": "sheet_normal",
+      "kind": "sheet",
+      "title": "图幅编辑器·常规拼版",
+      "stateLabel": "常规拼版",
+      "projection": "mercator",
+      "sheet": {
+        "width": 1120,
+        "height": 792
+      },
+      "frame": {
+        "x": 64,
+        "y": 92,
+        "w": 992,
+        "h": 596
+      },
+      "bar": {
+        "x": 470,
+        "y": 628,
+        "len": 180
+      },
+      "ruler": {
+        "x1": 470,
+        "y1": 628,
+        "x2": 650,
+        "y2": 628
+      },
+      "barCenterInFrame": true,
+      "transform": {
+        "projection": "mercator",
+        "k": 0.00017068133580126497,
+        "a": -1726.957282989043,
+        "b": 1095.497348125662
+      },
+      "endpoint1": {
+        "lon": 115.75789131232675,
+        "lat": 23.90696249125261
+      },
+      "endpoint2": {
+        "lon": 125.2421086876733,
+        "lat": 23.90696249125261
+      },
+      "groundDistanceM": 965546.9887269548,
+      "screenLengthPx": 180,
+      "projectedLengthM": 1054596.855332708,
+      "midpoint": {
+        "lon": 120.50000000000003,
+        "lat": 23.90696249125261
+      },
+      "scaleFactor": {
+        "kx": 1.0938469055557436,
+        "ky": 1.0938469055557436,
+        "k": 1.0938469055557436
+      }
+    },
+    {
+      "id": "sheet_squeezed",
+      "kind": "sheet",
+      "title": "图幅编辑器·版心挤压后",
+      "stateLabel": "版心挤压后",
+      "projection": "mercator",
+      "sheet": {
+        "width": 1120,
+        "height": 792
+      },
+      "frame": {
+        "x": 150,
+        "y": 150,
+        "w": 820,
+        "h": 470
+      },
+      "bar": {
+        "x": 470,
+        "y": 250,
+        "len": 180
+      },
+      "ruler": {
+        "x1": 470,
+        "y1": 250,
+        "x2": 650,
+        "y2": 250
+      },
+      "barCenterInFrame": true,
+      "transform": {
+        "projection": "mercator",
+        "k": 0.00013143708705863836,
+        "a": -1201.1240390901025,
+        "b": 928.2844542135573
+      },
+      "endpoint1": {
+        "lon": 114.34200104065178,
+        "lat": 42.03555300276001
+      },
+      "endpoint2": {
+        "lon": 126.65799895934822,
+        "lat": 42.03555300276001
+      },
+      "groundDistanceM": 1018939.2964778603,
+      "screenLengthPx": 180,
+      "projectedLengthM": 1369476.4851239906,
+      "midpoint": {
+        "lon": 120.5,
+        "lat": 42.03555300276001
+      },
+      "scaleFactor": {
+        "kx": 1.3463852357084576,
+        "ky": 1.3463852357084576,
+        "k": 1.3463852357084576
+      }
+    }
+  ],
+  "allocationDefault": {
+    "rows": [
+      {
+        "groupId": "family",
+        "groupName": "亲子家庭团",
+        "color": "#2f9e44",
+        "size": 12,
+        "ticks": 8,
+        "tickKm": 0.25,
+        "rangeKm": 2,
+        "designLegKm": 1.6,
+        "rangeGapKm": 0,
+        "shortSegKm": 0.35,
+        "trailMinSegmentKm": 0.222,
+        "routeLengthKm": 1.29,
+        "readLevel": "tight",
+        "readGapKm": 0,
+        "readingPrecisionKm": 0.125,
+        "needNote": "只走到溪谷浅滩即折返，关键短途段约 0.35 km，需要细刻线"
+      },
+      {
+        "groupId": "senior",
+        "groupName": "老年观光团",
+        "color": "#e8590c",
+        "size": 18,
+        "ticks": 6,
+        "tickKm": 0.5,
+        "rangeKm": 3,
+        "designLegKm": 2.5,
+        "rangeGapKm": 0,
+        "shortSegKm": 0.6,
+        "trailMinSegmentKm": 0.355,
+        "routeLengthKm": 6.68,
+        "readLevel": "tight",
+        "readGapKm": 0,
+        "readingPrecisionKm": 0.25,
+        "needNote": "海岸栈道环线，步程短、路况平，0.5 km 刻线即可读"
+      },
+      {
+        "groupId": "hiker",
+        "groupName": "徒步爱好者团",
+        "color": "#1971c2",
+        "size": 9,
+        "ticks": 16,
+        "tickKm": 1,
+        "rangeKm": 16,
+        "designLegKm": 16,
+        "rangeGapKm": 0,
+        "shortSegKm": 0.4,
+        "trailMinSegmentKm": 0.222,
+        "routeLengthKm": 16.02,
+        "readLevel": "unreadable",
+        "readGapKm": 0.6,
+        "readingPrecisionKm": 0.5,
+        "needNote": "计划穿越观澜桥登云顶；封桥后最长绕行约 15 km，又有 0.4 km 山脊短段"
+      }
+    ],
+    "usedTicks": 30,
+    "budget": 30,
+    "remainingTicks": 0,
+    "budgetOk": true,
+    "overBudget": 0
+  },
+  "trackVerification": {
+    "rows": [
+      {
+        "trackId": "track_family_return",
+        "groupId": "family",
+        "groupName": "亲子家庭团",
+        "color": "#2f9e44",
+        "leg": "返程（浅滩→游客中心）",
+        "source": "当日手持 GPS 轨迹组 A（事后归档）",
+        "pointCount": 9,
+        "tickKm": 0.25,
+        "ticks": 8,
+        "chordKm": 1.228,
+        "readingKm": 1.25,
+        "actualKm": 1.31,
+        "underestimateKm": 0.06,
+        "chordUnderestimateKm": 0.083,
+        "underestimatePct": 4.6,
+        "quantizationErrorKm": 0.022
+      },
+      {
+        "trackId": "track_senior_return",
+        "groupId": "senior",
+        "groupName": "老年观光团",
+        "color": "#e8590c",
+        "leg": "返程（观潮台→海岸栈道直段→游客中心）",
+        "source": "当日手持 GPS 轨迹组 B（事后归档）",
+        "pointCount": 9,
+        "tickKm": 0.5,
+        "ticks": 6,
+        "chordKm": 2.02,
+        "readingKm": 2,
+        "actualKm": 2.074,
+        "underestimateKm": 0.074,
+        "chordUnderestimateKm": 0.054,
+        "underestimatePct": 3.6,
+        "quantizationErrorKm": -0.02
+      },
+      {
+        "trackId": "track_hiker_return",
+        "groupId": "hiker",
+        "groupName": "徒步爱好者团",
+        "color": "#1971c2",
+        "leg": "返程（云顶→封桥下游绕行→游客中心）",
+        "source": "当日手持 GPS 轨迹组 C（事后归档）",
+        "pointCount": 48,
+        "tickKm": 1,
+        "ticks": 16,
+        "chordKm": 6.802,
+        "readingKm": 7,
+        "actualKm": 15.797,
+        "underestimateKm": 8.797,
+        "chordUnderestimateKm": 8.995,
+        "underestimatePct": 55.7,
+        "quantizationErrorKm": 0.198
+      }
+    ],
+    "verdict": {
+      "misledTrackId": "track_hiker_return",
+      "misledGroupId": "hiker",
+      "misledGroupName": "徒步爱好者团",
+      "misledLeg": "返程（云顶→封桥下游绕行→游客中心）",
+      "maxUnderestimateKm": 8.797,
+      "conclusion": "未显露实走轨迹核验：徒步爱好者团的「返程（云顶→封桥下游绕行→游客中心）」被纸图刻尺读数误导最严重——刻尺量得直线端点约 7.00 km（1 km 分度），当日实走 15.80 km，少估约 8.80 km。"
+    }
+  },
+  "recommendation": {
+    "allocation": {
+      "family": {
+        "ticks": 7,
+        "tickKm": 0.25
+      },
+      "senior": {
+        "ticks": 5,
+        "tickKm": 0.5
+      },
+      "hiker": {
+        "ticks": 16,
+        "tickKm": 1
+      }
+    },
+    "totalTicks": 28,
+    "tradeoffNote": "30 条刻线无法同时让徒步团获得 16 km 量程与 ≤0.4 km 分度（需约 64 格 0.25 km 刻线）；搜索给出的平衡方案仍保留徒步团 1 km 粗分度，直线量程对封桥绕行的低估无法靠刻线分配消除，必须改用沿轨迹分段量算或直接标注绕行里程。",
+    "trackCheckAfter": {
+      "rows": [
+        {
+          "trackId": "track_family_return",
+          "groupId": "family",
+          "groupName": "亲子家庭团",
+          "color": "#2f9e44",
+          "leg": "返程（浅滩→游客中心）",
+          "source": "当日手持 GPS 轨迹组 A（事后归档）",
+          "pointCount": 9,
+          "tickKm": 0.25,
+          "ticks": 7,
+          "chordKm": 1.228,
+          "readingKm": 1.25,
+          "actualKm": 1.31,
+          "underestimateKm": 0.06,
+          "chordUnderestimateKm": 0.083,
+          "underestimatePct": 4.6,
+          "quantizationErrorKm": 0.022
+        },
+        {
+          "trackId": "track_senior_return",
+          "groupId": "senior",
+          "groupName": "老年观光团",
+          "color": "#e8590c",
+          "leg": "返程（观潮台→海岸栈道直段→游客中心）",
+          "source": "当日手持 GPS 轨迹组 B（事后归档）",
+          "pointCount": 9,
+          "tickKm": 0.5,
+          "ticks": 5,
+          "chordKm": 2.02,
+          "readingKm": 2,
+          "actualKm": 2.074,
+          "underestimateKm": 0.074,
+          "chordUnderestimateKm": 0.054,
+          "underestimatePct": 3.6,
+          "quantizationErrorKm": -0.02
+        },
+        {
+          "trackId": "track_hiker_return",
+          "groupId": "hiker",
+          "groupName": "徒步爱好者团",
+          "color": "#1971c2",
+          "leg": "返程（云顶→封桥下游绕行→游客中心）",
+          "source": "当日手持 GPS 轨迹组 C（事后归档）",
+          "pointCount": 48,
+          "tickKm": 1,
+          "ticks": 16,
+          "chordKm": 6.802,
+          "readingKm": 7,
+          "actualKm": 15.797,
+          "underestimateKm": 8.797,
+          "chordUnderestimateKm": 8.995,
+          "underestimatePct": 55.7,
+          "quantizationErrorKm": 0.198
+        }
+      ],
+      "verdict": {
+        "misledTrackId": "track_hiker_return",
+        "misledGroupId": "hiker",
+        "misledGroupName": "徒步爱好者团",
+        "misledLeg": "返程（云顶→封桥下游绕行→游客中心）",
+        "maxUnderestimateKm": 8.797,
+        "conclusion": "未显露实走轨迹核验：徒步爱好者团的「返程（云顶→封桥下游绕行→游客中心）」被纸图刻尺读数误导最严重——刻尺量得直线端点约 7.00 km（1 km 分度），当日实走 15.80 km，少估约 8.80 km。"
+      }
+    }
+  }
+}

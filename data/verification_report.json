@@ -1,0 +1,141 @@
+{
+  "tool": "tools/verify_distances.py",
+  "generatedAtUtc": "2026-12-08T07:42:17+00:00",
+  "tolerances": {
+    "coordDeg": 2e-06,
+    "distanceM": 0.5
+  },
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "allPass": true
+  },
+  "independentRecompute": {
+    "region": {
+      "lonMin": 117.49227365642946,
+      "lonMax": 123.50772634357052,
+      "latMin": 22.161443530377635,
+      "latMax": 45.78008686374274
+    },
+    "canvasDistancesKm": {
+      "mercator": 803.0624244288208,
+      "eqc": 657.7751276984503,
+      "lcc": 711.5735614003604
+    },
+    "sheetDistancesKm": {
+      "normal": 965.546988726953,
+      "squeezed": 1018.9392964778604
+    },
+    "sheetMidpointLat": {
+      "normal": 23.90696249125261,
+      "squeezed": 42.03555300276001
+    },
+    "tracks": [
+      {
+        "trackId": "track_family_return",
+        "groupId": "family",
+        "actualKm": 1.3102636912439887,
+        "chordKm": 1.2276002840092355,
+        "readingKm": 1.25,
+        "underestimateKm": 0.06026369124398867
+      },
+      {
+        "trackId": "track_senior_return",
+        "groupId": "senior",
+        "actualKm": 2.0736728071375623,
+        "chordKm": 2.019923670167878,
+        "readingKm": 2.0,
+        "underestimateKm": 0.0736728071375623
+      },
+      {
+        "trackId": "track_hiker_return",
+        "groupId": "hiker",
+        "actualKm": 15.796982113667715,
+        "chordKm": 6.80173703242097,
+        "readingKm": 7,
+        "underestimateKm": 8.796982113667715
+      }
+    ],
+    "misledTrackId": "track_hiker_return"
+  },
+  "checks": [
+    {
+      "id": "region-replay",
+      "name": "拖选绘制区域回放（跨纬度海岸带）",
+      "pass": true,
+      "detail": "复算区域 lon[117.4923,123.5077] lat[22.1614,45.7801]，纬度跨度 23.62°；快照 lon[117.4923,123.5077] lat[22.1614,45.7801]"
+    },
+    {
+      "id": "canvas_mercator-distance",
+      "name": "画布场景 mercator 标尺端点地距独立复算",
+      "pass": true,
+      "detail": "Python=803.0624 km  程序快照=803.0624 km  差=0.0000 m；端点坐标最大差=2.84e-14°"
+    },
+    {
+      "id": "canvas_eqc-distance",
+      "name": "画布场景 eqc 标尺端点地距独立复算",
+      "pass": true,
+      "detail": "Python=657.7751 km  程序快照=657.7751 km  差=0.0000 m；端点坐标最大差=4.26e-14°"
+    },
+    {
+      "id": "canvas_lcc-distance",
+      "name": "画布场景 lcc 标尺端点地距独立复算",
+      "pass": true,
+      "detail": "Python=711.5736 km  程序快照=711.5736 km  差=0.0000 m；端点坐标最大差=3.91e-14°"
+    },
+    {
+      "id": "projection-switch",
+      "name": "切换投影改变各段地面长度（同一 180/176px 刻尺）",
+      "pass": true,
+      "detail": "Mercator=803.06 km，EQC=657.78 km，LCC=711.57 km；最大极差 145.29 km"
+    },
+    {
+      "id": "sheet_normal-distance",
+      "name": "图幅场景「常规拼版」标尺端点地距复算",
+      "pass": true,
+      "detail": "Python=965.5470 km  快照=965.5470 km  差=0.0000 m；标尺中点纬度=23.91°"
+    },
+    {
+      "id": "sheet_squeezed-distance",
+      "name": "图幅场景「版心挤压后」标尺端点地距复算",
+      "pass": true,
+      "detail": "Python=1018.9393 km  快照=1018.9393 km  差=0.0000 m；标尺中点纬度=42.04°"
+    },
+    {
+      "id": "sheet-squeeze-distortion",
+      "name": "版心挤压使标尺移向畸变更大位置",
+      "pass": true,
+      "detail": "常规中点 23.91°N（墨卡托比例系数 1.094）→ 挤压后 42.04°N（系数 1.346）"
+    },
+    {
+      "id": "track_family_return-track",
+      "name": "实走轨迹长度/读数复算：family",
+      "pass": true,
+      "detail": "独立轨迹长=1.310 km（快照 1.310），直线端点=1.228 km，刻尺读数=1.25 km，少估=0.06 km"
+    },
+    {
+      "id": "track_senior_return-track",
+      "name": "实走轨迹长度/读数复算：senior",
+      "pass": true,
+      "detail": "独立轨迹长=2.074 km（快照 2.074），直线端点=2.020 km，刻尺读数=2.00 km，少估=0.07 km"
+    },
+    {
+      "id": "track_hiker_return-track",
+      "name": "实走轨迹长度/读数复算：hiker",
+      "pass": true,
+      "detail": "独立轨迹长=15.797 km（快照 15.797），直线端点=6.802 km，刻尺读数=7.00 km，少估=8.80 km"
+    },
+    {
+      "id": "misled-verdict",
+      "name": "核验“哪趟返程被误导”的结论",
+      "pass": true,
+      "detail": "独立复算最大少估行程为 hiker（track_hiker_return）：实走 15.80 km vs 刻尺读数 7.00 km，少估 8.80 km；程序结论=徒步爱好者团"
+    },
+    {
+      "id": "tick-budget",
+      "name": "当日有限刻线预算分配一致",
+      "pass": true,
+      "detail": "已分配 30/30 格；亲子家庭团 8×0.25km；老年观光团 6×0.5km；徒步爱好者团 16×1km"
+    }
+  ]
+}
